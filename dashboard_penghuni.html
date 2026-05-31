@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portal Penghuni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+
+<!-- ===================================================
+  KONFIGURASI SUPABASE — samakan dengan form_pembayaran_warga.html
+=================================================== -->
+<script>
+  const SUPABASE_URL = 'https://pmqxqossjryhopnxylla.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_9L0XwL9KEbfOqTFSmsq1nQ_ytleUtO6';
+
+  /* -------------------------------------------------------
+   STRUKTUR TABEL "penghuni" di Supabase (contoh):
+   - blok        : text  (contoh: 'A')
+   - nomor_rumah : text  (contoh: '12')
+   - password    : text  (plain text atau hash — sesuaikan)
+   - nama        : text
+   - wa          : text
+  ------------------------------------------------------- */
+</script>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:     #080C10;
+  --bg2:    #0D1117;
+  --card:   #111820;
+  --border: rgba(0,220,180,0.12);
+  --bdr2:   rgba(0,220,180,0.28);
+  --accent: #00DCB4;
+  --acc2:   #00A8FF;
+  --text:   #E2EAF4;
+  --muted:  #6B7A8D;
+  --danger: #FF4D6A;
+  --ok:     #00DC8A;
+  --mono:   'Space Mono', monospace;
+  --sans:   'DM Sans', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 0 48px;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none; z-index: 999;
+}
+
+/* ===================== WRAP ===================== */
+.wrap { width: 100%; max-width: 440px; }
+
+/* ===================== HEADER ===================== */
+.hdr {
+  position: relative;
+  padding: 36px 20px 30px;
+  overflow: hidden;
+}
+.hdr::before {
+  content: '';
+  position: absolute; top: -50px; left: -50px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(0,220,180,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hdr::after {
+  content: '';
+  position: absolute; bottom: 0; left: 20px; right: 20px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.45;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--accent);
+  background: rgba(0,220,180,0.07); border: 0.5px solid rgba(0,220,180,0.3);
+  border-radius: 4px; padding: 4px 10px; margin-bottom: 14px;
+}
+.chip-dot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  animation: blink 1.8s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.hdr h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; line-height: 1.2; }
+.hdr p  { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+/* ===================== SECTION ===================== */
+.sec {
+  margin: 0 16px 14px;
+  background: var(--card);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 16px;
+  position: relative;
+  transition: border-color 0.3s;
+}
+.sec:hover { border-color: var(--bdr2); }
+.c { position: absolute; width: 12px; height: 12px; border-color: var(--accent); border-style: solid; opacity: 0.35; }
+.c.tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+.c.tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+.c.bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; }
+.c.br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+.sec-lbl {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--accent);
+  margin-bottom: 16px;
+}
+.sec-lbl i { font-size: 14px; }
+
+/* ===================== FIELDS ===================== */
+.fld { margin-bottom: 13px; }
+.fld:last-child { margin-bottom: 0; }
+.fld label {
+  display: block; font-size: 11px; font-weight: 500; font-family: var(--mono);
+  color: var(--muted); letter-spacing: 0.06em; margin-bottom: 6px;
+}
+.fld input, .fld select {
+  width: 100%; background: var(--bg2);
+  border: 0.5px solid rgba(255,255,255,0.08);
+  border-radius: 10px; color: var(--text);
+  font-family: var(--sans); font-size: 14px; padding: 11px 13px;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none; -webkit-appearance: none;
+}
+.fld input::placeholder { color: var(--muted); opacity: 0.55; }
+.fld input:focus, .fld select:focus {
+  border-color: rgba(0,220,180,0.5);
+  box-shadow: 0 0 0 3px rgba(0,220,180,0.06);
+}
+.fld select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%236B7A8D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px;
+}
+.fld select option { background: #1a2332; color: var(--text); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* password toggle */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 44px; }
+.btn-eye {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--muted);
+  padding: 4px; display: flex; align-items: center; transition: color 0.15s;
+}
+.btn-eye:hover { color: var(--accent); }
+.btn-eye i { font-size: 16px; }
+
+/* ===================== ERROR ===================== */
+.err-banner {
+  display: none; margin: 0 16px 12px; padding: 12px 14px;
+  background: rgba(255,77,106,0.07); border: 0.5px solid rgba(255,77,106,0.3);
+  border-radius: 10px; font-size: 12px; color: #FF7A90;
+  align-items: flex-start; gap: 8px; line-height: 1.5;
+}
+.err-banner i { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+/* ===================== BUTTON ===================== */
+.btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: calc(100% - 32px); margin: 0 16px;
+  background: linear-gradient(135deg, var(--accent), var(--acc2));
+  border: none; border-radius: 12px; color: #080C10;
+  font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em;
+  padding: 15px 20px; cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 0 24px rgba(0,220,180,0.18);
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 28px rgba(0,220,180,0.28); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===================== VIEWS ===================== */
+#login-view  { display: block; }
+#dash-view   { display: none; }
+
+/* ===================== USER INFO BAR ===================== */
+.user-bar {
+  margin: 0 16px 14px;
+  background: rgba(0,220,180,0.05);
+  border: 0.5px solid rgba(0,220,180,0.2);
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.user-info { display: flex; flex-direction: column; gap: 2px; }
+.user-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.user-addr {
+  font-family: var(--mono); font-size: 10px; color: var(--accent);
+  letter-spacing: 0.08em;
+}
+.btn-logout {
+  background: none; border: 0.5px solid rgba(255,77,106,0.3);
+  border-radius: 8px; color: var(--danger); cursor: pointer;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
+  padding: 6px 10px; display: flex; align-items: center; gap: 5px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-logout:hover { background: rgba(255,77,106,0.08); border-color: rgba(255,77,106,0.5); }
+.btn-logout i { font-size: 13px; }
+
+/* ===================== MENU GRID ===================== */
+.menu-grid {
+  margin: 0 16px 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.menu-card {
+  background: var(--card);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 16px;
+  position: relative;
+  text-decoration: none;
+  display: flex; flex-direction: column; gap: 12px;
+  transition: border-color 0.3s, transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  overflow: hidden;
+}
+.menu-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,220,180,0.3), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.menu-card.active:hover {
+  border-color: var(--bdr2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,220,180,0.08);
+}
+.menu-card.active:hover::before { opacity: 1; }
+
+.menu-card.inactive {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* corner decorations */
+.menu-card .c { position: absolute; width: 10px; height: 10px; border-color: var(--accent); border-style: solid; opacity: 0.25; }
+.menu-card .c.tl { top: 7px; left: 7px; border-width: 1px 0 0 1px; }
+.menu-card .c.tr { top: 7px; right: 7px; border-width: 1px 1px 0 0; }
+.menu-card .c.bl { bottom: 7px; left: 7px; border-width: 0 0 1px 1px; }
+.menu-card .c.br { bottom: 7px; right: 7px; border-width: 0 1px 1px 0; }
+
+.menu-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.menu-icon.green { background: rgba(0,220,180,0.1); color: var(--accent); }
+.menu-icon.blue  { background: rgba(0,168,255,0.1); color: var(--acc2); }
+.menu-icon.warn  { background: rgba(255,200,0,0.1); color: #FFD600; }
+.menu-icon.pink  { background: rgba(255,77,106,0.1); color: var(--danger); }
+
+.menu-title {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+  color: var(--text); font-weight: 700; line-height: 1.3;
+}
+.menu-desc {
+  font-size: 11px; color: var(--muted); line-height: 1.4;
+  margin-top: 2px;
+}
+.menu-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em;
+  border-radius: 4px; padding: 3px 7px; margin-top: 4px;
+  width: fit-content;
+}
+.menu-badge.on  { background: rgba(0,220,180,0.1); color: var(--accent); border: 0.5px solid rgba(0,220,180,0.25); }
+.menu-badge.off { background: rgba(107,122,141,0.1); color: var(--muted); border: 0.5px solid rgba(107,122,141,0.2); }
+.menu-badge-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+/* ===================== NOTICE ===================== */
+.notice {
+  margin: 0 16px 14px; padding: 12px 14px;
+  background: rgba(0,168,255,0.06); border: 0.5px solid rgba(0,168,255,0.2);
+  border-radius: 10px; font-size: 12px; color: #7BC8FF;
+  display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;
+}
+.notice i { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+/* ===================== FOOTER ===================== */
+.footer-bar {
+  margin: 0 16px;
+  padding: 14px 0 0;
+  border-top: 0.5px solid rgba(255,255,255,0.05);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-bar span {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em;
+  color: var(--muted); opacity: 0.5;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============================================================
+       LOGIN VIEW
+  ============================================================ -->
+  <div id="login-view">
+
+    <div class="hdr">
+      <div class="chip"><span class="chip-dot"></span> PORTAL PENGHUNI</div>
+      <h1>Selamat Datang</h1>
+      <p>Masuk dengan blok &amp; nomor rumah Anda untuk mengakses layanan warga.</p>
+    </div>
+
+    <div class="sec">
+      <div class="c tl"></div><div class="c tr"></div>
+      <div class="c bl"></div><div class="c br"></div>
+      <div class="sec-lbl"><i class="ti ti-lock"></i> IDENTITAS HUNIAN</div>
+
+      <div class="two-col fld">
+        <div>
+          <label>BLOK</label>
+          <select id="l-blok">
+            <option value="">— Pilih —</option>
+            <option>A</option><option>B</option><option>C</option>
+            <option>D</option><option>E</option><option>F</option>
+          </select>
+        </div>
+        <div>
+          <label>NOMOR RUMAH</label>
+          <input id="l-norumah" type="text" placeholder="mis. 12" maxlength="5" />
+        </div>
+      </div>
+
+      <div class="fld">
+        <label>PASSWORD</label>
+        <div class="pw-wrap">
+          <input id="l-pass" type="password" placeholder="Kata sandi Anda" />
+          <button class="btn-eye" id="btn-eye" type="button" title="Tampilkan password">
+            <i class="ti ti-eye" id="eye-icon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="err-banner" id="err-banner">
+      <i class="ti ti-alert-triangle"></i>
+      <span id="err-msg">Blok/nomor rumah atau password salah.</span>
+    </div>
+
+    <button class="btn-primary" id="btn-login">
+      <i class="ti ti-login"></i> MASUK
+    </button>
+
+    <div class="notice" style="margin-top:14px;">
+      <i class="ti ti-info-circle"></i>
+      <span>Hubungi pengurus RT jika belum memiliki akses atau lupa password.</span>
+    </div>
+
+  </div><!-- /login-view -->
+
+
+  <!-- ============================================================
+       DASHBOARD VIEW
+  ============================================================ -->
+  <div id="dash-view">
+
+    <div class="hdr">
+      <div class="chip"><span class="chip-dot"></span> PORTAL PENGHUNI</div>
+      <h1 id="dash-greeting">Halo, Warga!</h1>
+      <p>Pilih layanan yang Anda butuhkan di bawah ini.</p>
+    </div>
+
+    <!-- user bar -->
+    <div class="user-bar">
+      <div class="user-info">
+        <span class="user-name" id="d-nama">—</span>
+        <span class="user-addr" id="d-addr">BLK — / NO —</span>
+      </div>
+      <button class="btn-logout" id="btn-logout">
+        <i class="ti ti-logout"></i> KELUAR
+      </button>
+    </div>
+
+    <!-- menu grid -->
+    <div class="menu-grid">
+
+      <!-- 1. PEMBAYARAN — AKTIF -->
+      <a class="menu-card active" href="form_pembayaran_warga.html" id="card-bayar">
+        <div class="c tl"></div><div class="c tr"></div>
+        <div class="c bl"></div><div class="c br"></div>
+        <div class="menu-icon green"><i class="ti ti-credit-card"></i></div>
+        <div>
+          <div class="menu-title">PEMBAYARAN</div>
+          <div class="menu-desc">Bayar iuran & unggah bukti transfer</div>
+          <div class="menu-badge on"><span class="menu-badge-dot"></span> AKTIF</div>
+        </div>
+      </a>
+
+      <!-- 2. LIHAT PEMBAYARAN — SEGERA -->
+      <div class="menu-card inactive" id="card-lihat-bayar">
+        <div class="c tl"></div><div class="c tr"></div>
+        <div class="c bl"></div><div class="c br"></div>
+        <div class="menu-icon blue"><i class="ti ti-receipt"></i></div>
+        <div>
+          <div class="menu-title">LIHAT PEMBAYARAN</div>
+          <div class="menu-desc">Riwayat & status pembayaran Anda</div>
+          <div class="menu-badge off"><span class="menu-badge-dot"></span> SEGERA</div>
+        </div>
+      </div>
+
+      <!-- 3. KOMPLAIN — SEGERA -->
+      <div class="menu-card inactive" id="card-komplain">
+        <div class="c tl"></div><div class="c tr"></div>
+        <div class="c bl"></div><div class="c br"></div>
+        <div class="menu-icon warn"><i class="ti ti-message-report"></i></div>
+        <div>
+          <div class="menu-title">KOMPLAIN</div>
+          <div class="menu-desc">Laporkan masalah di lingkungan</div>
+          <div class="menu-badge off"><span class="menu-badge-dot"></span> SEGERA</div>
+        </div>
+      </div>
+
+      <!-- 4. LIHAT KOMPLAIN — SEGERA -->
+      <div class="menu-card inactive" id="card-lihat-komplain">
+        <div class="c tl"></div><div class="c tr"></div>
+        <div class="c bl"></div><div class="c br"></div>
+        <div class="menu-icon pink"><i class="ti ti-clipboard-list"></i></div>
+        <div>
+          <div class="menu-title">LIHAT KOMPLAIN</div>
+          <div class="menu-desc">Status laporan yang Anda kirim</div>
+          <div class="menu-badge off"><span class="menu-badge-dot"></span> SEGERA</div>
+        </div>
+      </div>
+
+    </div><!-- /menu-grid -->
+
+    <div class="notice">
+      <i class="ti ti-shield-check"></i>
+      <span>Data Anda tersimpan aman. Hanya Anda dan pengurus RT yang dapat melihat informasi ini.</span>
+    </div>
+
+    <div class="footer-bar">
+      <span>PORTAL PENGHUNI v1.0</span>
+      <span id="ft-time">—</span>
+    </div>
+
+  </div><!-- /dash-view -->
+
+</div><!-- /wrap -->
+
+<script>
+/* ============================================================
+   AUTH — cek ke tabel "penghuni" di Supabase
+   Kolom minimal: blok, nomor_rumah, password, nama
+   ============================================================ */
+
+const loginView = document.getElementById('login-view');
+const dashView  = document.getElementById('dash-view');
+const errBanner = document.getElementById('err-banner');
+const errMsg    = document.getElementById('err-msg');
+
+/* toggle password */
+document.getElementById('btn-eye').addEventListener('click', () => {
+  const inp  = document.getElementById('l-pass');
+  const icon = document.getElementById('eye-icon');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'ti ti-eye-off';
+  } else {
+    inp.type = 'password';
+    icon.className = 'ti ti-eye';
+  }
+});
+
+function showErr(msg) {
+  errMsg.textContent = msg;
+  errBanner.style.display = 'flex';
+  setTimeout(() => errBanner.style.display = 'none', 5000);
+}
+
+/* Cek session tersimpan */
+function tryRestoreSession() {
+  const saved = sessionStorage.getItem('penghuni');
+  if (saved) {
+    const u = JSON.parse(saved);
+    showDashboard(u);
+  }
+}
+
+function showDashboard(user) {
+  loginView.style.display = 'none';
+  dashView.style.display  = 'block';
+  document.getElementById('dash-greeting').textContent = `Halo, ${user.nama.split(' ')[0]}!`;
+  document.getElementById('d-nama').textContent = user.nama;
+  document.getElementById('d-addr').textContent = `BLOK ${user.blok} / NO. ${user.nomor_rumah}`;
+
+  /* Simpan sesi */
+  sessionStorage.setItem('penghuni', JSON.stringify(user));
+
+  /* Tambahkan blok & nomor ke link pembayaran */
+  const cardBayar = document.getElementById('card-bayar');
+  const params = new URLSearchParams({ blok: user.blok, norumah: user.nomor_rumah, nama: user.nama, wa: user.wa || '' });
+  cardBayar.href = `form_pembayaran_warga.html?${params.toString()}`;
+
+  /* clock */
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('ft-time').textContent =
+    now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+/* LOGIN */
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const blok    = document.getElementById('l-blok').value.trim();
+  const norumah = document.getElementById('l-norumah').value.trim();
+  const pass    = document.getElementById('l-pass').value;
+
+  if (!blok)    return showErr('Pilih blok terlebih dahulu.');
+  if (!norumah) return showErr('Nomor rumah wajib diisi.');
+  if (!pass)    return showErr('Password wajib diisi.');
+
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i> MEMVERIFIKASI...';
+
+  try {
+    /* Query ke Supabase REST API */
+    const url = `${SUPABASE_URL}/rest/v1/penghuni?blok=eq.${encodeURIComponent(blok)}&nomor_rumah=eq.${encodeURIComponent(norumah)}&password=eq.${encodeURIComponent(pass)}&select=blok,nomor_rumah,nama,wa&limit=1`;
+
+    const res = await fetch(url, {
+      headers: {
+        'apikey'       : SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type' : 'application/json'
+      }
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.message || 'Gagal menghubungi server.');
+
+    if (!Array.isArray(data) || data.length === 0) {
+      showErr('Blok/nomor rumah atau password salah.');
+    } else {
+      showDashboard(data[0]);
+    }
+  } catch (err) {
+    showErr('Error: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-login"></i> MASUK';
+  }
+});
+
+/* Enter key */
+['l-blok','l-norumah','l-pass'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('btn-login').click();
+  });
+});
+
+/* LOGOUT */
+document.getElementById('btn-logout').addEventListener('click', () => {
+  sessionStorage.removeItem('penghuni');
+  dashView.style.display  = 'none';
+  loginView.style.display = 'block';
+  document.getElementById('l-pass').value = '';
+  document.getElementById('l-blok').value = '';
+  document.getElementById('l-norumah').value = '';
+});
+
+/* Restore session on load */
+tryRestoreSession();
+</script>
+</body>
+</html>
